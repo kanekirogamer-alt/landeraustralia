@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Earn money with games &amp; videos</title>
+
+    <style>
+        :root {
+            --bg: #0e0f11;
+            --card: #181a1e;
+            --green: #4caf7d;
+            --green-dark: #3d9668;
+            --green-dim: rgba(76,175,125,0.15);
+            --text: #ffffff;
+            --muted: #8a8f9a;
+            --amber: #e6a817;
+            --amber-bg: rgba(230,168,23,0.15);
+            --border: rgba(255,255,255,0.07);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+        body {
+            background-color: var(--bg);
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+            color: var(--text);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 32px 20px 48px;
+        }
+
+        /* Screen system */
+        .screen { display: none; flex-direction: column; align-items: center; width: 100%; animation: fadeIn 0.25s ease; }
+        .screen.active { display: flex; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* Shared: icons row */
+        .icons-row { display: flex; align-items: center; gap: 10px; margin-bottom: 18px; }
+        .icon-placeholder { width: 52px; height: 52px; border-radius: 14px; display: flex; align-items: center; justify-content: center; }
+        .icon-placeholder.green { background: linear-gradient(135deg, #2d7a52, #4caf7d); }
+        .icon-placeholder.black { background: #000; border: 1px solid #333; }
+        .icon-x { font-size: 16px; color: var(--muted); font-weight: 500; }
+
+        /* Shared: footer */
+        footer { margin-top: auto; padding-top: 36px; display: flex; gap: 18px; }
+        footer a { color: var(--muted); text-decoration: none; font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.8px; }
+
+        /* ── PRELANDER ── */
+        .pre-card {
+            width: 100%;
+            max-width: 380px;
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 22px;
+            padding: 32px 24px;
+            text-align: center;
+        }
+
+        .pre-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: var(--green-dim);
+            border: 1px solid rgba(76,175,125,0.3);
+            border-radius: 999px;
+            padding: 5px 14px;
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            color: var(--green);
+            margin-bottom: 20px;
+        }
+
+        .pre-title { font-size: 26px; font-weight: 800; line-height: 1.15; margin-bottom: 8px; letter-spacing: -0.3px; }
+        .pre-sub { font-size: 13px; color: var(--muted); margin-bottom: 28px; line-height: 1.5; }
+
+        .btn-yes {
+            display: flex; align-items: center; justify-content: center; gap: 8px;
+            width: 100%; padding: 16px;
+            background: var(--green); border-radius: 14px;
+            font-size: 16px; font-weight: 800; color: #fff;
+            border: none; cursor: pointer; margin-bottom: 10px;
+            transition: transform 0.1s ease, background 0.1s ease;
+        }
+        .btn-yes:active { transform: scale(0.97); background: var(--green-dark); }
+        .btn-yes svg { width: 18px; height: 18px; }
+
+        .btn-no {
+            display: flex; align-items: center; justify-content: center;
+            width: 100%; padding: 16px;
+            background: transparent; border: 1px solid var(--border);
+            border-radius: 14px; font-size: 16px; font-weight: 700;
+            color: var(--muted); cursor: pointer;
+            transition: border-color 0.15s, color 0.15s;
+        }
+        .btn-no:active { border-color: rgba(255,255,255,0.2); color: var(--text); }
+
+        /* ── DISQUALIFIED ── */
+        .disq-wrap { width: 100%; max-width: 380px; display: flex; flex-direction: column; align-items: center; text-align: center; }
+
+        .disq-icon {
+            width: 80px; height: 80px; border-radius: 24px;
+            background: rgba(220,53,69,0.1); border: 1px solid rgba(220,53,69,0.2);
+            display: flex; align-items: center; justify-content: center;
+            margin-bottom: 24px; font-size: 36px;
+        }
+
+        .disq-title { font-size: 28px; font-weight: 800; margin-bottom: 12px; letter-spacing: -0.3px; line-height: 1.1; }
+        .disq-sub { font-size: 14px; color: var(--muted); line-height: 1.65; margin-bottom: 32px; max-width: 300px; }
+        .disq-sub strong { color: var(--text); font-weight: 700; }
+
+        .btn-back {
+            display: flex; align-items: center; justify-content: center; gap: 8px;
+            width: 100%; padding: 16px;
+            background: var(--card); border: 1px solid var(--border);
+            border-radius: 14px; font-size: 15px; font-weight: 700;
+            color: var(--text); cursor: pointer;
+            transition: border-color 0.15s;
+        }
+        .btn-back:active { border-color: rgba(255,255,255,0.25); }
+        .btn-back svg { width: 16px; height: 16px; color: var(--muted); }
+
+        /* ── MAIN LANDER ── */
+        .badge-qualified {
+            display: inline-flex; align-items: center; gap: 6px;
+            border: 1.5px solid var(--green); border-radius: 999px;
+            padding: 6px 16px; font-size: 11px; font-weight: 700;
+            letter-spacing: 1.2px; text-transform: uppercase;
+            color: var(--green); margin-bottom: 22px;
+        }
+        .badge-qualified svg { width: 13px; height: 13px; }
+
+        h1 { font-size: 36px; font-weight: 800; text-align: center; line-height: 1.1; margin-bottom: 12px; letter-spacing: -0.5px; }
+        h1 .green { color: var(--green); }
+
+        .sub { font-size: 14px; color: var(--muted); text-align: center; margin-bottom: 28px; line-height: 1.5; }
+
+        .btn-cta {
+            display: flex; align-items: center; justify-content: center; gap: 12px;
+            width: 100%; max-width: 380px; padding: 17px 24px;
+            background: var(--green); border-radius: 16px;
+            text-decoration: none; color: #fff; margin-bottom: 36px;
+            transition: transform 0.1s ease, background 0.1s ease;
+            border: none; cursor: pointer;
+        }
+        .btn-cta:active { transform: scale(0.97); background: var(--green-dark); }
+        .btn-cta svg { width: 22px; height: 22px; flex-shrink: 0; }
+        .btn-cta-text { text-align: left; }
+        .btn-cta-text .line1 { font-size: 16px; font-weight: 800; display: block; }
+        .btn-cta-text .line2 { font-size: 12px; font-weight: 400; opacity: 0.85; display: block; margin-top: 2px; }
+
+        .section-label {
+            font-size: 10px; font-weight: 700; letter-spacing: 2px;
+            text-transform: uppercase; color: var(--muted);
+            margin-bottom: 14px; text-align: center;
+            width: 100%; max-width: 380px;
+        }
+
+        .offer-card {
+            width: 100%; max-width: 380px; background: var(--card);
+            border: 1px solid var(--border); border-radius: 18px;
+            padding: 16px; display: flex; align-items: center;
+            gap: 12px; margin-bottom: 12px; cursor: pointer;
+        }
+        .offer-thumb {
+            width: 48px; height: 48px; border-radius: 12px;
+            background: #000; border: 2px solid #cc1a1a;
+            display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+        }
+        .offer-thumb svg { width: 20px; height: 20px; }
+        .offer-info { flex: 1; min-width: 0; }
+        .offer-tag {
+            display: inline-block; background: var(--amber-bg); color: var(--amber);
+            font-size: 9px; font-weight: 800; letter-spacing: 0.8px;
+            padding: 2px 7px; border-radius: 6px; margin-bottom: 3px; text-transform: uppercase;
+        }
+        .offer-title { font-size: 14px; font-weight: 700; margin-bottom: 2px; }
+        .offer-desc { font-size: 11px; color: var(--muted); }
+        .offer-right { text-align: right; flex-shrink: 0; }
+        .offer-amount { font-size: 22px; font-weight: 800; color: var(--green); line-height: 1; }
+        .offer-stars { font-size: 10px; color: var(--amber); margin-top: 3px; }
+        .offer-chevron { color: var(--muted); font-size: 20px; margin-left: 2px; line-height: 1; }
+
+        .warning-card {
+            width: 100%; max-width: 380px; background: var(--card);
+            border: 1px solid rgba(230,168,23,0.2); border-radius: 18px;
+            padding: 16px; display: flex; gap: 12px; align-items: flex-start;
+            margin-bottom: 32px; position: relative;
+        }
+        .warning-icon {
+            width: 36px; height: 36px; border-radius: 10px;
+            background: var(--amber-bg); display: flex; align-items: center;
+            justify-content: center; flex-shrink: 0; font-size: 17px; margin-top: 2px;
+        }
+        .warning-badge {
+            position: absolute; top: 14px; right: 14px;
+            background: var(--amber); color: #000;
+            font-size: 9px; font-weight: 800; letter-spacing: 0.5px;
+            padding: 3px 8px; border-radius: 6px; text-transform: uppercase;
+        }
+        .wtitle { font-size: 14px; font-weight: 800; margin-bottom: 6px; padding-right: 80px; }
+        .wdesc { font-size: 12px; color: var(--muted); line-height: 1.6; }
+        .wdesc strong { color: var(--text); font-weight: 700; }
+
+        .how-card {
+            width: 100%; max-width: 380px; background: var(--card);
+            border: 1px solid var(--border); border-radius: 18px;
+            padding: 18px 16px; display: flex; gap: 14px;
+            align-items: flex-start; margin-bottom: 10px;
+        }
+        .how-icon {
+            width: 40px; height: 40px; border-radius: 12px;
+            background: var(--green-dim); display: flex;
+            align-items: center; justify-content: center;
+            flex-shrink: 0; color: var(--green);
+        }
+        .how-icon svg { width: 20px; height: 20px; }
+        .how-title { font-size: 14px; font-weight: 700; margin-bottom: 4px; }
+        .how-desc { font-size: 12px; color: var(--muted); line-height: 1.6; margin-bottom: 10px; }
+        .how-desc strong { color: var(--green); font-weight: 700; }
+        .how-pill {
+            display: inline-block; border: 1px solid var(--border);
+            border-radius: 999px; padding: 4px 12px;
+            font-size: 10px; font-weight: 700; letter-spacing: 0.8px;
+            text-transform: uppercase; color: var(--muted);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ══════════════════════════════════
+         SCREEN 1 — Age gate prelander
+    ══════════════════════════════════ -->
+    <div id="screen-pre" class="screen active">
+        <div class="icons-row">
+            <img src="top_icon.webp" alt="App Icon" width="52" height="52" style="border-radius:14px;object-fit:cover;" fetchpriority="high">
+            <span class="icon-x">×</span>
+            <div class="icon-placeholder black">
+                <svg width="26" height="26" viewBox="0 0 24 24" fill="white"><path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-2.88 2.5 2.89 2.89 0 0 1-2.89-2.89 2.89 2.89 0 0 1 2.89-2.89c.28 0 .54.04.79.1V9.01a6.27 6.27 0 0 0-.79-.05 6.34 6.34 0 0 0-6.34 6.34 6.34 6.34 0 0 0 6.34 6.34 6.34 6.34 0 0 0 6.33-6.34V8.69a8.18 8.18 0 0 0 4.78 1.52V6.75a4.85 4.85 0 0 1-1.01-.06z"/></svg>
+            </div>
+        </div>
+
+        <div class="pre-card">
+            <div class="pre-badge">
+                <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                Age Verification
+            </div>
+            <div class="pre-title">Are you 21 years<br>or older?</div>
+            <p class="pre-sub">You must be 21 or older to access<br>this offer.</p>
+            <button class="btn-yes" onclick="showScreen('screen-main')">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
+                Yes, I'm 21 or older
+            </button>
+            <button class="btn-no" onclick="showScreen('screen-disq')">No, I'm under 21</button>
+        </div>
+
+        <footer><a href="#">Privacy Policy</a><a href="#">Terms</a><a href="#">Cookies</a></footer>
+    </div>
+
+    <!-- ══════════════════════════════════
+         SCREEN 2 — Disqualified
+    ══════════════════════════════════ -->
+    <div id="screen-disq" class="screen">
+        <div class="disq-wrap">
+            <div class="disq-icon">🚫</div>
+            <div class="disq-title">You must be<br>21 or older</div>
+            <p class="disq-sub">This offer is only available to people aged 21 and over. Feel free to come back when you qualify.</p>
+            <button class="btn-back" onclick="showScreen('screen-pre')">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"/></svg>
+                Go back
+            </button>
+        </div>
+        <footer><a href="#">Privacy Policy</a><a href="#">Terms</a><a href="#">Cookies</a></footer>
+    </div>
+
+    <!-- ══════════════════════════════════
+         SCREEN 3 — Main lander
+    ══════════════════════════════════ -->
+    <div id="screen-main" class="screen">
+
+        <div class="icons-row">
+            <img src="top_icon.webp" alt="App Icon" width="52" height="52" style="border-radius:14px;object-fit:cover;">
+            <span class="icon-x">×</span>
+            <div class="icon-placeholder black">
+                <svg width="26" height="26" viewBox="0 0 24 24" fill="white"><path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-2.88 2.5 2.89 2.89 0 0 1-2.89-2.89 2.89 2.89 0 0 1 2.89-2.89c.28 0 .54.04.79.1V9.01a6.27 6.27 0 0 0-.79-.05 6.34 6.34 0 0 0-6.34 6.34 6.34 6.34 0 0 0 6.34 6.34 6.34 6.34 0 0 0 6.33-6.34V8.69a8.18 8.18 0 0 0 4.78 1.52V6.75a4.85 4.85 0 0 1-1.01-.06z"/></svg>
+            </div>
+        </div>
+
+        <div class="badge-qualified">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"></polyline></svg>
+            You're approved
+        </div>
+
+        <h1>Earn money by <span class="green">playing</span><br>and <span class="green">scrolling</span></h1>
+        <p class="sub">Download. Scroll &amp; test games. Get paid.</p>
+
+        <a href="https://giftclick.org/aff_c?offer_id=3531&aff_id=2920" class="btn-cta">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.8-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M13 3.5c.73-.83 1.94-1.46 2.94-1.5.13 1.17-.34 2.35-1.04 3.19-.69.85-1.83 1.51-2.95 1.42-.15-1.15.41-2.35 1.05-3.11z"/></svg>
+            <div class="btn-cta-text">
+                <span class="line1">Download &amp; create your account</span>
+                <span class="line2">iOS &amp; Android</span>
+            </div>
+        </a>
+
+        <p class="section-label">Featured offers</p>
+
+        <div class="offer-card">
+            <div class="offer-thumb">
+                <img src="tiktok_play.webp" alt="Betaald per taak" width="48" height="48" style="width:100%;height:100%;object-fit:cover;border-radius:10px;">
+            </div>
+            <div class="offer-info">
+                <div style="display:flex;align-items:center;gap:6px;margin-bottom:3px;">
+                    <div class="offer-tag">PAID PER TASK</div>
+                    <span style="background:var(--amber);color:#000;font-size:9px;font-weight:800;padding:2px 7px;border-radius:6px;letter-spacing:0.5px;">$149/HR</span>
+                </div>
+                <div class="offer-title">Scroll videos on FreeCash</div>
+                <div class="offer-desc">Earn $149 for every hour you scroll</div>
+            </div>
+            <div class="offer-right">
+                <div class="offer-amount">$149</div>
+                <div class="offer-stars">★ 5.0</div>
+            </div>
+            <span class="offer-chevron">›</span>
+        </div>
+
+        <div class="warning-card">
+            <div class="warning-icon">🔒</div>
+            <div>
+                <div class="wtitle">Activation required</div>
+                <div class="wdesc">New users: Complete <strong>2 quick tasks</strong> to unlock the scroll offer. Already done? Jump straight to the offer on your dashboard!</div>
+            </div>
+            <div class="warning-badge">⚠ Important</div>
+        </div>
+
+        <p class="section-label">How it works</p>
+
+        <div class="how-card">
+            <div class="how-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
+            </div>
+            <div>
+                <div class="how-title">Download the app</div>
+                <div class="how-desc">Install FreeCash and get <strong>$5 instantly.</strong></div>
+                <span class="how-pill">Free to start</span>
+            </div>
+        </div>
+
+        <div class="how-card">
+            <div class="how-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2"/></svg>
+            </div>
+            <div>
+                <div class="how-title">Earn by scrolling videos and testing games</div>
+                <div class="how-desc">Scroll, play, complete tasks &amp; earn <strong>real money.</strong></div>
+                <span class="how-pill">Start right away</span>
+            </div>
+        </div>
+
+        <div class="how-card">
+            <div class="how-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+            </div>
+            <div>
+                <div class="how-title">Get paid</div>
+                <div class="how-desc">Cash out your earnings straight to your bank account.</div>
+                <span class="how-pill">Fast payout</span>
+            </div>
+        </div>
+
+        <footer><a href="#">Privacy Policy</a><a href="#">Terms</a><a href="#">Cookies</a></footer>
+    </div>
+
+    <script>
+        function showScreen(id) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+            window.scrollTo(0, 0);
+        }
+    </script>
+
+</body>
+</html>
